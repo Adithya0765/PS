@@ -1,49 +1,30 @@
 @echo off
-REM ============================================================
-REM  BURN RATE - one-click Windows build
-REM
-REM  Needs ONE of:
-REM    * Visual Studio 2019/2022 with "Desktop development with C++"
-REM    * MinGW-w64 g++ on PATH
-REM  Easiest path: open the folder in Visual Studio and press F5.
-REM ============================================================
+rem WHAT REMAINS - build with the Windows toolchain, no dependencies.
 setlocal
+if not exist build mkdir build
 
-where cmake >nul 2>nul
-if errorlevel 1 (
-    echo [x] CMake was not found on PATH.
-    echo     Install it from https://cmake.org/download/ or open CMakeLists.txt in Visual Studio.
-    pause
-    exit /b 1
-)
+where cl >nul 2>nul
+if %errorlevel%==0 goto msvc
 
-if exist build rmdir /s /q build
-mkdir build
-pushd build
+where g++ >nul 2>nul
+if %errorlevel%==0 goto mingw
 
-REM Prefer Visual Studio generator, fall back to MinGW, then plain Makefiles.
-cmake .. -G "Visual Studio 17 2022" -A x64 >nul 2>nul
-if errorlevel 1 cmake .. -G "Visual Studio 16 2019" -A x64 >nul 2>nul
-if errorlevel 1 cmake .. -G "MinGW Makefiles" >nul 2>nul
-if errorlevel 1 cmake .. >nul 2>nul
+echo No C++ compiler found. Install Visual Studio Build Tools or MinGW.
+exit /b 1
 
-cmake --build . --config Release
-if errorlevel 1 (
-    echo.
-    echo [x] Build failed. See the messages above.
-    popd
-    pause
-    exit /b 1
-)
+:msvc
+cl /nologo /std:c++17 /O2 /EHsc /DNDEBUG /Isrc ^
+   src\platform\win32_main.cpp src\game\game.cpp ^
+   /Fe:build\WhatRemains.exe /link /SUBSYSTEM:WINDOWS ^
+   gdi32.lib user32.lib ole32.lib winmm.lib uuid.lib
+goto done
 
-popd
-echo.
-echo ============================================================
-echo   Built: build\Release\BurnRate.exe  (or build\BurnRate.exe)
-echo ============================================================
-if exist build\Release\BurnRate.exe (
-    copy /y build\Release\BurnRate.exe BurnRate.exe >nul
-    echo   Copied to: BurnRate.exe
-)
-pause
+:mingw
+g++ -std=c++17 -O2 -DNDEBUG -Isrc -mwindows ^
+    src\platform\win32_main.cpp src\game\game.cpp ^
+    -o build\WhatRemains.exe -lgdi32 -luser32 -lole32 -lwinmm -luuid
+goto done
+
+:done
+if exist build\WhatRemains.exe echo Built build\WhatRemains.exe
 endlocal
