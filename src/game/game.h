@@ -30,6 +30,7 @@ struct Game {
     Phase phase = Phase::Title;
     int room = 0;
     int loops = 0;              // how many times the night has ended
+    int cycles = 1;             // which night this is (1-based). let-go increments it.
     float t = 0.f;              // total elapsed, for idle animation
     float phaseT = 0.f;         // time in the current phase
 

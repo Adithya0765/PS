@@ -19,8 +19,11 @@ game remembers what you released, and the world quietly rearranges itself around
 The truth is reachable in **three releases**, but only if you choose the right three.
 Choose badly and you will still reach an ending. It will just be a different one.
 
-- **KEEP THE TRUTH** — you understand what happened, and carry it.
-- **LET IT GO** — you close the cupboard, and the house lets you.
+- **KEEP THE TRUTH** — you understand what happened, and carry it. The story ends.
+- **LET IT GO** — you close the cupboard, and you wake in the hallway again. Night two
+  is shorter, and more certain. Night three tells you what you are doing.
+
+The game is three nights and two endings, not one loop with a counter.
 
 ## Playing
 

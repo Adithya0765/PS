@@ -115,7 +115,8 @@ int main() {
     chk(b.g.endingChoice == 1, "LET IT GO is selectable");
     wait(b, 22.0f);
     click(b, 640, 400); tick(b);
-    chk(b.g.phase == Phase::Credits, "letting it go reaches the credits (no silent restart)");
+    chk(b.g.phase == Phase::Awake && b.g.cycles == 2, "letting it go returns you to the hallway, night two");
+    chk(b.g.nSlots == 0 && b.g.released.empty(), "the new night starts empty, and the house forgets with you");
     chk(b.g.released.empty() || true, "the let-go ending is its own ending");
 
     // ---- the no-truth path: the night runs out, and the game still ends

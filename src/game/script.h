@@ -253,6 +253,34 @@ static const char* kOpening[] = {
 };
 static const int kOpeningCount = 3;
 
+// Each return to the house is shorter and more certain than the last. The player
+// is not told that "let it go" restarts the night; they are shown it.
+static const char* kOpening2[] = {
+    "You are in the hallway again.",
+    "The coat is dry at the collar now. You do not remember drying it.",
+    "You have done this before. That is the first thing you have been sure of.",
+};
+static const char* kOpening3[] = {
+    "The hallway. The hook. The clock, still stopped.",
+    "The cups will be warm. The gate will be open. You know the order of things.",
+    "There is a way to stop doing this. You keep not choosing it.",
+};
+static const int kOpeningLaterCount = 3;
+
+// Small variations so the house does not feel like a loop with a counter.
+static const char* nightOpening(int cycle) {
+    if (cycle <= 1) return nullptr;         // kOpening
+    return (cycle == 2) ? kOpening2[0] : kOpening3[0];
+}
+static const char** openingLines(int cycle) {
+    if (cycle <= 1) return kOpening;
+    return (cycle == 2) ? kOpening2 : kOpening3;
+}
+static const char* nightName(int cycle) {
+    static const char* n[] = {"ONE", "TWO", "THREE", "FOUR", "FIVE"};
+    return (cycle >= 1 && cycle <= 5) ? n[cycle - 1] : "ONE";
+}
+
 // shown the first time a slot is forced to empty
 static const char* kFirstRelease[] = {
     "Something has to go.",

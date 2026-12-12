@@ -82,13 +82,20 @@ static void drawOpening(Surface& sf, const Game& g) {
     // the three opening lines, each fading in on its own beat
     float times[3] = {0.2f, 2.0f, 4.4f};
     float ys[3] = {276.f, 340.f, 412.f};
+    const char** lines = openingLines(g.cycles);
+    // the night number, so returning is legible without a menu
+    if (g.cycles > 1) {
+        char buf[32];
+        snprintf(buf, sizeof buf, "NIGHT %s", nightName(g.cycles));
+        drawTextC(sf, buf, 640.f, 210.f, 12.f, C_RED, 0.7f * clampf(g.phaseT / 1.2f, 0.f, 1.f), 5.f);
+    }
     for (int i = 0; i < kOpeningCount; ++i) {
         float a = clampf((g.phaseT - times[i]) / 1.1f, 0.f, 1.f);
         if (a <= 0.f) continue;
         float sz = (i == 2) ? 26.f : 24.f;
-        float w = textWidth(kOpening[i], sz, 1.0f);
+        float w = textWidth(lines[i], sz, 1.0f);
         Col col = (i == 2) ? C_INK : Col::mk(196, 194, 188);
-        drawText(sf, kOpening[i], 640.f - w * 0.5f, ys[i] - (1.f - easeOutCubic(a)) * 8.f, sz,
+        drawText(sf, lines[i], 640.f - w * 0.5f, ys[i] - (1.f - easeOutCubic(a)) * 8.f, sz,
                  col, 0.9f * a, 1.0f);
     }
     float pa = clampf((g.phaseT - 6.6f) / 0.8f, 0.f, 1.f);

@@ -37,6 +37,20 @@ struct App {
         rainRef().reset();
     }
 
+    // Letting it go does not end the story: it returns you to the hallway with
+    // everything you had forgotten, and the house a little more worn.
+    void continueNight() {
+        int cycle = g.cycles + 1;
+        g.init();
+        g.cycles = cycle;
+        g.loops = cycle - 1;
+        g.phase = Phase::Awake;
+        g.phaseT = 0.f;
+        g.room = R_HALL;
+        inspectSlot = -1;
+        renderTitleSafe = true;
+    }
+
     void startGame() {
         g.init();
         g.phase = Phase::Awake;
@@ -167,9 +181,12 @@ struct App {
                     // "let it go" does not secretly restart you: both choices end the game.
                     float readTime = 1.8f + 10.f * 1.25f + 2.4f;
                     if ((c.pressed || c.space) && g.phaseT > readTime) {
-                        g.phase = Phase::Credits;
-                        g.phaseT = 0.f;
-                        creditsFrom = (g.endingChoice == 0) ? 0 : 1;
+                        if (g.endingChoice == 1 && g.cycles < 3) continueNight();
+                        else {
+                            g.phase = Phase::Credits;
+                            g.phaseT = 0.f;
+                            creditsFrom = (g.endingChoice == 0) ? 0 : 1;
+                        }
                     }
                 }
                 break;
