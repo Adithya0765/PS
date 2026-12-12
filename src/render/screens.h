@@ -227,16 +227,19 @@ static void drawReleaseScreen(Surface& sf, const Game& g) {
 static void drawEndingScreen(Surface& sf, const Game& g) {
     sf.clear(Col::mk(4, 5, 7));
     drawVignette(sf, 0.7f);
-    // The choice is made of what actually happened, not of a branch index.
-    bool truth = g.endedWithTruth;
-    const EndingDef* e = &kEndings[truth ? 0 : 1];
+    // The ending follows the choice the player made. Knowing the truth changes
+    // what the choice *means*, never which one they picked.
+    int pick = (g.endingChoice == 0) ? 0 : 1;
+    const EndingDef* e = &kEndings[pick];
+    const char* title = e->title;
+    if (pick == 0 && !g.endedWithTruth) title = "KEEP IT ANYWAY";
 
     // title
     float ta = clampf(g.phaseT / 1.6f, 0.f, 1.f);
     PenStyle pen;
     pen.weight = 0.070f;
     pen.contrast = 0.40f;
-    drawTextCStyled(sf, e->title, 640.f, 150.f, 46.f, C_INK, 0.95f * ta, 6.f, pen,
+    drawTextCStyled(sf, title, 640.f, 150.f, 46.f, C_INK, 0.95f * ta, 6.f, pen,
                     clampf((g.phaseT - 0.2f) / 1.4f, 0.f, 1.f));
     // rule
     float rw = easeOutCubic(clampf((g.phaseT - 1.2f) / 1.2f, 0.f, 1.f)) * 260.f;

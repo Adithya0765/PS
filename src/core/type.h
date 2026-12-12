@@ -433,7 +433,7 @@ inline float textWidth(const char* s, float size, float tracking = 0.f) {
     int i = 0;
     while (s[i]) {
         int cp = decodeUtf8(s, i);
-        if (cp == ' ') { w += 0.30f * size + tracking; continue; }
+        if (cp == ' ') { w += 0.34f * size + tracking; continue; }
         const Entry* e = findGlyph(cp);
         if (!e) { w += 0.5f * size + tracking; continue; }
         w += e->adv * size + tracking;
@@ -553,7 +553,7 @@ inline void drawTextStyled(Surface& sf, const char* s, float x, float y, float s
 
     for (; s[i];) {
         int cp = decodeUtf8(s, i);
-        if (cp == ' ') { cx += 0.30f * size + tracking; gi++; continue; }
+        if (cp == ' ') { cx += 0.34f * size + tracking; gi++; continue; }
         const Entry* e = findGlyph(cp);
         if (!e) { cx += 0.5f * size + tracking; gi++; continue; }
 

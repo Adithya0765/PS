@@ -22,7 +22,7 @@ static const float SLOT_H = 54.f;
 static const float SLOT_X0 = 118.f;
 static const float SLOT_X1 = 1162.f;
 
-static const float PROSE_X = 64.f;
+static const float PROSE_X = 96.f;
 static const float PROSE_Y = 214.f;
 static const float PROSE_W = 430.f;
 
@@ -33,7 +33,7 @@ static float wrapWidth(const char* s, float size, float tracking) {
     while (s[i]) {
         int cp = decodeUtf8(s, i);
         if (cp == '\n') { maxW = maxf(maxW, w); w = 0.f; continue; }
-        if (cp == ' ') { w += 0.30f * size + tracking; continue; }
+        if (cp == ' ') { w += 0.34f * size + tracking; continue; }
         const Entry* e = findGlyph(cp);
         w += (e ? e->adv : 0.5f) * size + tracking;
         maxW = maxf(maxW, w);
@@ -43,7 +43,7 @@ static float wrapWidth(const char* s, float size, float tracking) {
 
 // Wrap into display lines. This is the only place word-splitting happens, so a
 // line can never overflow a card, a chip or the prose column again.
-struct Lines { char buf[6][128]; int n = 0; };
+struct Lines { char buf[18][128]; int n = 0; };
 static Lines wrapLines(const char* s, float size, float tracking, float maxW, int maxLines) {
     Lines L;
     int i = 0;
@@ -59,7 +59,16 @@ static Lines wrapLines(const char* s, float size, float tracking, float maxW, in
         cur[0] = 0;
     };
     while (s[i]) {
-        if (s[i] == '\n') { flush(); i++; continue; }
+        if (s[i] == '\n') {
+            flush();
+            // a blank line is a paragraph break and must survive wrapping
+            if (s[i + 1] == '\n' && L.n < maxLines) {
+                snprintf(L.buf[L.n], sizeof L.buf[L.n], "%s", "");
+                L.n++;
+            }
+            i++;
+            continue;
+        }
         int ws = i;
         while (s[i] && s[i] != ' ' && s[i] != '\n') i++;
         int we = i;
@@ -136,7 +145,7 @@ static float drawWrapped(Surface& sf, const char* s, float x, float y, float max
 
         // consume the space / newline
         if (s[i] == ' ') {
-            cx += 0.30f * size + tracking;
+            cx += 0.34f * size + tracking;
             i++;
         } else if (s[i] == '\n') {
             cx = x;
@@ -294,7 +303,8 @@ static void drawSlotBar(Surface& sf, const Game& g, bool fullWarning) {
     // the rail: a hairline the chips sit on
     sf.line(V2(SLOT_X0, SLOT_Y - 7.f), V2(SLOT_X1, SLOT_Y - 7.f), 1.f,
             Col::mk(60, 62, 70), 0.28f);
-    drawText(sf, "WHAT YOU ARE HOLDING", 64.f, 616.f, 10.f, Col::mk(112, 114, 124), 0.5f, 3.2f);
+    drawText(sf, "WHAT YOU ARE HOLDING", 1216.f - textWidth("WHAT YOU ARE HOLDING", 10.f, 3.2f),
+              616.f, 10.f, Col::mk(112, 114, 124), 0.5f, 3.2f);
 
     for (int i = 0; i < L.n; ++i) {
         const MemoryDef* m = findMemory(g.slots[i].id);
@@ -342,7 +352,9 @@ static void drawSlotBar(Surface& sf, const Game& g, bool fullWarning) {
     // -------- "memory full" warning, the central anxiety of the game
     if (fullWarning) {
         float pulse = 0.6f + 0.4f * std::sin(g.t * 5.f);
-        drawTextC(sf, "MEMORY FULL", 640.f, SLOT_Y - 44.f, 15.f, C_RED, 0.8f * pulse, 5.f);
+        // right-aligned in the strip so it never lands on the room tabs
+        float mw = textWidth("MEMORY FULL", 14.f, 5.f);
+        drawText(sf, "MEMORY FULL", 1216.f - mw, TAB_Y, 14.f, C_RED, 0.82f * pulse, 5.f);
         // a line of light along the rail
         sf.line(V2(SLOT_X0, SLOT_Y - 7.f), V2(SLOT_X1, SLOT_Y - 7.f), 1.4f, C_RED,
                 0.45f * pulse);
@@ -366,8 +378,8 @@ static void drawProse(Surface& sf, const Game& g) {
         else if (y >= 120 && y < 150) a = 0.30f * (float)(y - 120) / 30.f;
         if (a <= 0.f) continue;
         float fall = 1.f;
-        for (int x = 0; x < 560; ++x) {
-            fall = x < 380 ? 1.f : 1.f - (float)(x - 380) / 180.f;
+        for (int x = 0; x < 580; ++x) {
+            fall = x < 540 ? 1.f : 1.f - (float)(x - 540) / 40.f;
             sf.blend(x, y, Col::mk(6, 7, 10), a * fall * 0.85f);
         }
     }
@@ -378,10 +390,24 @@ static void drawProse(Surface& sf, const Game& g) {
     sf.line(V2(PROSE_X, ty - 16.f), V2(PROSE_X + 34.f, ty - 16.f), 1.2f, C_WARM, 0.55f);
     drawText(sf, g.proseTitle.c_str(), PROSE_X + 46.f, ty - 27.f, 15.f, C_WARM, 0.75f, 2.0f);
 
-    // the body, revealed rather than dumped: ~48 characters per second
-    float reveal = clampf(g.proseT * 62.f / maxf(1.f, (float)g.prose.size()), 0.f, 1.f);
-    drawWrapped(sf, g.prose.c_str(), PROSE_X, ty + 14.f, PROSE_W, 21.f, C_INK, 0.93f,
-                33.f, 0.f, reveal);
+    // the body, revealed rather than dumped: ~55 characters per second.
+    // The reveal is done per line so the letters literally arrive in reading order.
+    const float kSize = 18.f;
+    float reveal = clampf(g.proseT * 55.f / maxf(1.f, (float)g.prose.size()), 0.f, 1.f);
+    Lines ln = wrapLines(g.prose.c_str(), kSize, 0.f, PROSE_W, 14);
+    int total = 0;
+    for (int i = 0; i < ln.n; ++i) total += (int)strlen(ln.buf[i]);
+    float shown = reveal * (float)total;
+    float yy = ty + 14.f;
+    int used = 0;
+    for (int i = 0; i < ln.n; ++i) {
+        int len = (int)strlen(ln.buf[i]);
+        float frac = clampf((shown - (float)used) / maxf(1.f, (float)len), 0.f, 1.f);
+        if (len == 0) { yy += 15.f; continue; }   // blank line between paragraphs
+        drawText(sf, ln.buf[i], PROSE_X, yy, kSize, C_INK, 0.93f, 0.f, 1.f);
+        used += len;
+        yy += 28.f;
+    }
 }
 
 // ------------------------------------------------------------------ truth prompt

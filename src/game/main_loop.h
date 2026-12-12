@@ -185,7 +185,7 @@ struct App {
                     if ((c.pressed || c.space) && g.phaseT > readTime) {
                         g.phase = Phase::Credits;
                         g.phaseT = 0.f;
-                        creditsFrom = g.endedWithTruth ? 0 : 1;
+                        creditsFrom = (g.endingChoice == 0) ? 0 : 1;
                     }
                 }
                 break;

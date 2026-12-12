@@ -282,6 +282,7 @@ float Game::slotW(int i) const { return 190.f; }
 void Game::beginEnding(int choice) {
     endingChoice = choice;
     endedWithTruth = truthReady;
+    // the credits report the choice, not the knowledge
     phase = Phase::Ending;
     phaseT = 0.f;
 }
