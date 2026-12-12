@@ -3,6 +3,14 @@
 A short narrative game about grief, memory, and what you choose to keep.
 Written in C++17 with **no art assets** — every pixel, glyph and sound is generated at runtime.
 
+![WHAT REMAINS](docs/screens/title.jpg)
+
+| | |
+|---|---|
+| ![the hall](docs/screens/r_hall.jpg) | ![the kitchen](docs/screens/r_kit.jpg) |
+| ![reading](docs/screens/prose.jpg) | ![the release](docs/screens/release.jpg) |
+| ![the study](docs/screens/r_study.jpg) | ![the final choice](docs/screens/e_choice.jpg) |
+
 ---
 
 ## The idea
