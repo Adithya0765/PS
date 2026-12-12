@@ -55,6 +55,20 @@ bool Game::nodeVisible(int i) const {
     return true;
 }
 
+int Game::nodeAt(V2 p) const {
+    int best = -1;
+    int bestScore = -1;
+    for (int i = 0; i < kNodeCount; ++i) {
+        if (!nodeVisible(i)) continue;
+        const NodeDef& n = kNodes[i];
+        if (p.x < n.x || p.x > n.x + n.w || p.y < n.y || p.y > n.y + n.h) continue;
+        // gated hotspots beat ungated ones; a later definition beats an earlier one
+        int score = (n.requires ? 100 : 0) + i;
+        if (score > bestScore) { bestScore = score; best = i; }
+    }
+    return best;
+}
+
 static bool wasReleased(const Game& g, const char* id) {
     if (!id) return false;
     for (const auto& r : g.released)

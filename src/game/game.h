@@ -105,6 +105,10 @@ struct Game {
     // helper: does the player hold any memory that reveals this node?
     bool nodeVisible(int nodeIndex) const;
 
+    // Which hotspot is under the cursor? When two overlap (a thing and the same
+    // thing seen again) the more specific - the one that requires a memory wins.
+    int nodeAt(V2 p) const;
+
     float slotW(int i) const;
     V2 slotPos(int i) const;
     float slotWidthFor(const char* id) const;

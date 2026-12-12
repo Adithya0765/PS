@@ -73,6 +73,19 @@ graded as one image, the way a film is:
 The audio is synthesised too: the rain, the room tone and the release are generated
 sample by sample at startup, not loaded.
 
+## Tests
+
+```
+sh tests/run_tests.sh
+```
+
+Three headless harnesses, no window required:
+
+- `tests/e2e.cpp` — drives the real interface with synthetic clicks and keys through
+  a complete playthrough, both endings, and the no-truth path (43 checks).
+- `tests/path.cpp` — proves the optimal line is exactly three releases.
+- `tests/reach.cpp` — 4,000 randomised playthroughs; asserts no run can be stranded.
+
 ## Design notes
 
 The three-slot limit is the game. It was five during development; at five the release

@@ -114,29 +114,13 @@ struct App {
                         g.proseTitle.clear();
                         g.focusedNode = -1;
                     } else {
-                        for (int i = 0; i < kNodeCount; ++i) {
-                            if (!g.nodeVisible(i)) continue;
-                            const NodeDef& n = kNodes[i];
-                            if (c.mouse.x >= n.x && c.mouse.x <= n.x + n.w &&
-                                c.mouse.y >= n.y && c.mouse.y <= n.y + n.h) {
-                                g.examine(i);
-                                break;
-                            }
-                        }
+                        int hit = g.nodeAt(c.mouse);
+                        if (hit >= 0) g.examine(hit);
                     }
                 }
                 // hovering hotspots
                 if (g.prose.empty()) {
-                    g.hoverNode = -1;
-                    for (int i = 0; i < kNodeCount; ++i) {
-                        if (!g.nodeVisible(i)) continue;
-                        const NodeDef& n = kNodes[i];
-                        if (c.mouse.x >= n.x && c.mouse.x <= n.x + n.w && c.mouse.y >= n.y &&
-                            c.mouse.y <= n.y + n.h) {
-                            g.hoverNode = i;
-                            break;
-                        }
-                    }
+                    g.hoverNode = g.nodeAt(c.mouse);
                 } else {
                     g.hoverNode = -1;
                 }
