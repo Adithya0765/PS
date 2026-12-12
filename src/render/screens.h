@@ -65,11 +65,12 @@ static void drawTitleScreen(Surface& sf, const Game& g, float appear) {
     // prompt
     float pa = clampf((appear - 1.9f) / 0.9f, 0.f, 1.f);
     if (pa > 0.f) {
-        float pulse = 0.55f + 0.45f * std::sin(g.t * 1.5f);
-        drawTextC(sf, "CLICK TO BEGIN", 640.f, 596.f, 14.f, Col::mk(188, 188, 196),
-                  0.7f * pa * pulse, 4.5f);
-        drawTextC(sf, "headphones recommended", 640.f, 626.f, 11.f, Col::mk(110, 112, 122),
-                  0.4f * pa, 2.f);
+        float pulse = 0.75f + 0.25f * std::sin(g.t * 1.5f);
+        // letterbox bars are 0..56 and 664..720; the prompt lives inside the frame
+        drawTextC(sf, "CLICK TO BEGIN", 640.f, 628.f, 14.f, Col::mk(206, 204, 202),
+                  0.9f * pa * pulse, 4.5f);
+        drawTextC(sf, "headphones recommended", 640.f, 654.f, 10.5f, Col::mk(124, 126, 136),
+                  0.5f * pa, 2.f);
     }
     drawLetterbox(sf, 1.f);
 }
@@ -124,18 +125,19 @@ static void drawReleaseScreen(Surface& sf, const Game& g) {
         const MemoryDef* m = findMemory(g.pendingMem);
         if (m) {
             float a = clampf((t - 0.8f) / 0.7f, 0.f, 1.f);
-            float y = 258.f;
-            float w = textWidth(m->text, 19.f, 0.5f) + 60.f;
+            float y = 262.f;
+            float tw0 = textWidth(m->text, 17.f, 0.5f);
+            float w = minf(tw0 + 64.f, 640.f);
             float x = 640.f - w * 0.5f;
             float pulse = 0.6f + 0.4f * std::sin(g.t * 2.6f);
-            sf.rect(x, y, x + w, y + 46.f, Col::mk(24, 26, 32), 0.9f * a);
+            sf.rect(x, y, x + w, y + 42.f, Col::mk(26, 25, 28), 0.92f * a);
             sf.line(V2(x, y), V2(x + w, y), 1.2f, C_WARM, pulse * a);
-            sf.line(V2(x, y + 46.f), V2(x + w, y + 46.f), 1.f, C_WARM, 0.35f * a);
-            drawTextC(sf, m->text, 640.f, y + 15.f, 19.f, C_WARM_HOT, 0.95f * a, 0.5f);
-            drawTextC(sf, "this is what you would be keeping", 640.f, y + 60.f, 12.5f,
-                      Col::mk(130, 132, 142), 0.55f * a, 2.0f);
+            sf.line(V2(x, y + 42.f), V2(x + w, y + 42.f), 1.f, C_WARM, 0.35f * a);
+            drawTextC(sf, m->text, 640.f, y + 13.f, 17.f, C_WARM_HOT, 0.95f * a, 0.5f);
+            drawTextC(sf, "this is the one you found - it needs somewhere to go", 640.f, y + 52.f,
+                      11.5f, Col::mk(140, 140, 146), 0.6f * a, 1.6f);
             // a small downward arrow toward the slots
-            float ay = y + 88.f;
+            float ay = y + 74.f;
             float flow = std::fmod(g.t * 1.6f, 1.f);
             for (int k = 0; k < 3; ++k) {
                 float aa = clampf(1.f - std::fabs(flow - (float)k * 0.22f) * 3.f, 0.f, 1.f);
@@ -186,30 +188,12 @@ static void drawReleaseScreen(Surface& sf, const Game& g) {
         drawText(sf, num, x + 14.f, y + 12.f, 12.f, hover ? C_WARM : Col::mk(120, 122, 132),
                  (hover ? 0.95f : 0.5f) * a);
 
-        // the memory text, wrapped
-        float tx = x + 18.f, ty = y + 40.f, maxW = cardW - 32.f;
-        float tw2 = textWidth(m->text, 17.f, 0.f);
-        Col col = hover ? C_INK : Col::mk(180, 180, 178);
-        if (tw2 <= maxW) {
-            drawText(sf, m->text, tx, ty, 17.f, col, 0.95f * a);
-        } else {
-            int n = (int)strlen(m->text);
-            int best = -1, bestD = 9999;
-            for (int k = 1; k < n; ++k)
-                if (m->text[k] == ' ') {
-                    int d = std::abs(k - n / 2);
-                    if (d < bestD) { bestD = d; best = k; }
-                }
-            if (best > 0) {
-                char l1[128], l2[128];
-                int len1 = best > 127 ? 127 : best;
-                memcpy(l1, m->text, len1);
-                l1[len1] = 0;
-                snprintf(l2, sizeof(l2), "%s", m->text + best + 1);
-                drawText(sf, l1, tx, ty, 16.f, col, 0.95f * a);
-                drawText(sf, l2, tx, ty + 22.f, 16.f, col, 0.95f * a);
-            }
-        }
+        // the memory text, wrapped by the one shared wrapper
+        float tx = x + 18.f, ty = y + 42.f;
+        Col col = hover ? C_INK : Col::mk(188, 187, 182);
+        Lines ln = wrapLines(m->text, 13.5f, 0.f, cardW - 36.f, 3);
+        for (int k = 0; k < ln.n; ++k)
+            drawText(sf, ln.buf[k], tx, ty + (float)k * 19.f, 13.5f, col, 0.95f * a);
 
         // the consequence hint: what this memory unlocks
         const char* use = nullptr;
@@ -221,8 +205,11 @@ static void drawReleaseScreen(Surface& sf, const Game& g) {
         else if (!strcmp(id, "sleep")) use = "you can see the bench";
         else if (!strcmp(id, "letter")) use = "the study opens";
         else if (!strcmp(id, "sister")) use = "the study opens";
-        if (use && hover) {
-            drawText(sf, use, x + 18.f, y + cardH - 26.f, 12.f, C_WARM_HOT, 0.75f * a, 0.5f);
+        if (use) {
+            // shown for every card, not only the hovered one: the choice must be
+            // made on consequences, not on vibes
+            float ca = hover ? (0.95f * a) : (0.5f * a);
+            drawText(sf, use, x + 18.f, y + cardH - 30.f, 11.f, C_WARM_HOT, ca, 0.4f);
         }
     }
 
@@ -230,8 +217,8 @@ static void drawReleaseScreen(Surface& sf, const Game& g) {
     float fa = clampf((t - 1.4f) / 0.7f, 0.f, 1.f);
     if (fa > 0.f) {
         float pulse = 0.55f + 0.45f * std::sin(g.t * 1.5f);
-        drawTextC(sf, "CLICK TO RELEASE  -  THIS CANNOT BE UNDONE", 640.f, 612.f, 12.5f,
-                  Col::mk(150, 120, 112), 0.6f * fa * pulse, 2.5f);
+        drawTextC(sf, "CLICK TO RELEASE  -  THIS CANNOT BE UNDONE", 640.f, 616.f, 12.5f,
+                  Col::mk(196, 150, 138), 0.85f * fa * pulse, 2.5f);
     }
     (void)in;
 }

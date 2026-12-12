@@ -228,13 +228,15 @@ static void drawHall(Surface& sf, float t, int loops) {
 
     // ---- letter on the mat, catching a little light
     {
-        V2 p(900, 566);
-        V2 mat[4] = {V2(846, 556), V2(966, 552), V2(986, 604), V2(862, 612)};
+        // the mat and the letter sit inside the room, above the hud strip
+        V2 mat[4] = {V2(846, 486), V2(966, 482), V2(986, 524), V2(862, 530)};
         silh(sf, mat, 4, Col::mk(24, 22, 21), 0.9f);
-        V2 l[4] = {V2(880, 570), V2(940, 566), V2(948, 592), V2(886, 596)};
-        silh(sf, l, 4, Col::mk(196, 190, 172), 0.42f);
-        sf.line(V2(880, 570), V2(940, 566), 0.9f, Col::mk(220, 214, 198), 0.5f);
-        sf.line(V2(882, 574), V2(938, 570), 0.7f, Col::mk(140, 134, 120), 0.4f);
+        V2 l[4] = {V2(880, 496), V2(940, 492), V2(948, 516), V2(886, 520)};
+        silh(sf, l, 4, Col::mk(198, 192, 174), 0.5f);
+        sf.line(V2(880, 496), V2(940, 492), 1.f, Col::mk(224, 218, 202), 0.6f);
+        sf.line(V2(882, 500), V2(938, 496), 0.7f, Col::mk(140, 134, 120), 0.4f);
+        // a thin cold light catching the paper, so it reads as the lit thing in the hall
+        sf.glow(V2(912, 506), 60.f, Col::mk(150, 170, 200), 0.07f, 2.f);
     }
 
     // ---- front door, left: dark with cold light bleeding under it
@@ -525,10 +527,18 @@ static void drawStudy(Surface& sf, float t, int loops) {
         sf.line(V2(p.x - 30, p.y + 8), V2(p.x + 4, p.y + 8), 0.9f, Col::mk(40, 42, 48), 0.3f);
     }
 
-    // ---- doorway to the bedroom: a tall cold rectangle, the other light source
+    // ---- doorway to the bedroom: a tall cold rectangle, the other light source.
+    // It is deliberately dim: a doorway is a hole in the room, not a blue slab.
     {
-        softRect(sf, 860, 190, 1100, 600, Col::mk(26, 31, 42), 1.f, 6.f);
-        vgradRect(sf, 866, 196, 1094, 596, Col::mk(34, 41, 55), Col::mk(19, 23, 32));
+        softRect(sf, 860, 190, 1100, 600, Col::mk(24, 27, 34), 1.f, 6.f);
+        vgradRect(sf, 866, 196, 1094, 596, Col::mk(24, 28, 36), Col::mk(13, 15, 19));
+        // the bed is visible through it, made, with one side untouched
+        vgradRect(sf, 900, 372, 1064, 470, Col::mk(30, 33, 40), Col::mk(20, 22, 27));
+        sf.line(V2(900, 372), V2(1064, 372), 1.6f, Col::mk(58, 62, 72), 0.55f);
+        sf.line(V2(900, 338), V2(900, 372), 2.f, Col::mk(50, 54, 62), 0.6f);
+        sf.line(V2(1064, 338), V2(1064, 372), 2.f, Col::mk(50, 54, 62), 0.6f);
+        V2 pil[4] = {V2(946, 344), V2(1010, 344), V2(1014, 366), V2(942, 366)};
+        silh(sf, pil, 4, Col::mk(46, 50, 58), 0.7f);
         sf.glow(V2(980, 400), 240.f, C_COLD, 0.16f, 2.3f);
         sf.line(V2(860, 190), V2(860, 600), 2.f, Col::mk(44, 48, 58), 0.9f);
         sf.line(V2(1100, 190), V2(1100, 600), 2.f, Col::mk(44, 48, 58), 0.9f);
@@ -632,23 +642,23 @@ static void drawGarden(Surface& sf, float t, int loops) {
         float f = (float)i / 40.f;
         float y = hy + 4.f + f * 126.f;
         // a broken column: dashes of varying length, always centred on the moon
-        float w = 12.f + f * 58.f;
-        float a = 0.24f * (1.f - f * 0.9f);
+        float w = 10.f + f * 46.f;
+        float a = 0.13f * (1.f - f * 0.92f);
         for (int d = 0; d < 5; ++d) {
             float slot = ((float)d - 2.f) / 2.f;          // -1..1
             float seg = w * 0.46f;
             float cx = moon.x + slot * w * 1.1f;
             float seed = std::sin((float)(i * 7 + d * 13) * 12.9898f) * 43758.5453f;
             float r = seed - std::floor(seed);
-            if (r < 0.30f) continue;                       // gaps
+            if (r < 0.55f) continue;                       // gaps
             float len = seg * (0.35f + r * 0.65f);
             float jx = std::sin(t * 1.4f + (float)i * 0.9f + (float)d) * 2.5f;
-            sf.line(V2(cx - len * 0.5f + jx, y), V2(cx + len * 0.5f + jx, y), 1.5f,
-                    Col::mk(198, 214, 234), a * (0.5f + r * 0.7f));
+            sf.line(V2(cx - len * 0.5f + jx, y), V2(cx + len * 0.5f + jx, y), 2.2f,
+                    Col::mk(198, 214, 234), a * (0.45f + r * 0.5f));
         }
-        if (i % 4 == 0)
-            sf.disc(V2(moon.x + std::sin(f * 17.f) * w * 0.4f, y), 2.0f,
-                    Col::mk(226, 238, 250), a * 1.5f);
+        if (i % 6 == 0)
+            sf.glow(V2(moon.x + std::sin(f * 17.f) * w * 0.5f, y), 26.f,
+                    Col::mk(180, 200, 226), a * 0.9f, 2.0f);
     }
 
     // ---- ground mass

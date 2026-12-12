@@ -3,6 +3,7 @@
 // Every line of text in the game lives here. This file is the content; the engine
 // only decides when a line is shown and what the player is allowed to do about it.
 #pragma once
+#include <cstring>
 
 namespace wr {
 
@@ -145,7 +146,7 @@ static const NodeDef kNodes[] = {
     {"n_letter", R_HALL, "the letter on the mat",
      "Addressed to you, in her hand. Postmarked four days ago.\n\n"
      "You have not opened it. You cannot remember deciding not to.",
-     "letter", 846, 548, 148, 72, nullptr},
+     "letter", 858, 482, 116, 50, nullptr},
 
     {"n_mirror", R_HALL, "yourself, in the mirror",
      "A man in a hallway. You have to look for a moment before you are sure which one is the "
@@ -311,6 +312,22 @@ static const int kEndingCount = 2;
 // --------------------------------------------------------------------------
 // room display names
 // --------------------------------------------------------------------------
+// which stroke icon stands for a memory
+static int memoryIcon(const char* id) {
+    struct M { const char* id; int icon; };
+    static const M m[] = {
+        {"coat", 0},      {"clock", 1},   {"cups", 2},     {"photo", 3},
+        {"gate", 4},      {"rain", 5},    {"letter", 6},   {"sleep", 7},
+        {"bed_real", 7},  {"stone", 8},   {"name", 9},     {"sister", 6},
+        {"tide", 5},      {"phone", 6},   {"coat_real", 0},{"photo_real", 3},
+        {"truth", 9},
+    };
+    if (!id) return 10;
+    for (const auto& e : m)
+        if (std::strcmp(e.id, id) == 0) return e.icon;
+    return 10;
+}
+
 static const char* roomName(int r) {
     static const char* n[] = {"THE HALL", "THE KITCHEN", "THE STUDY", "THE GARDEN"};
     return (r >= 0 && r < R_COUNT) ? n[r] : "";

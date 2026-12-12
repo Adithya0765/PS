@@ -77,11 +77,12 @@ struct App {
                     if (c.pressed || c.escape) { inspectSlot = -1; inspectT = 0.f; }
                     break;
                 }
-                if ((g.truthReady || g.exhausted) && c.pressed) {
-                    // one prompt in every room: you can stop now, with or without the truth
-                    float bx = 640.f - 130.f, by = 512.f, bw = 260.f, bh = 46.f;
-                    if (c.mouse.x >= bx && c.mouse.x <= bx + bw && c.mouse.y >= by &&
-                        c.mouse.y <= by + bh) {
+                // The prompt sits directly above the memory rail, in the one band no
+                // hotspot occupies, so it can never eat a click meant for the room.
+                if (g.prose.empty() && (g.truthReady || g.exhausted) && c.pressed) {
+                    // a slim vertical plate in the right margin, clear of every hotspot
+                    if (c.mouse.x >= 1176.f && c.mouse.x <= 1216.f && c.mouse.y >= 420.f &&
+                        c.mouse.y <= 500.f) {
                         g.beginEnding(-1);
                         g.endingChoice = -1;
                         break;
@@ -143,7 +144,7 @@ struct App {
             }
             case Phase::Release: {
                 // card layout must match the renderer exactly
-                float baseY = 420.f, cardW = 196.f, cardH = 128.f, gap = 18.f;
+                float baseY = 424.f, cardW = 208.f, cardH = 150.f, gap = 20.f;
                 float totalW = (float)g.nSlots * cardW + (float)(g.nSlots - 1) * gap;
                 float x0 = 640.f - totalW * 0.5f;
 
@@ -234,27 +235,34 @@ struct App {
                 drawRoomScene(sf, g.room, g.t, g.loops);
                 drawHotspots(sf, g);
                 drawRoomLabel(sf, g, 1.f);
+                drawHudScrim(sf);
                 drawSlotBar(sf, g, g.nSlots >= g.maxSlots && !g.prose.empty());
                 if (g.prose.empty()) {
-                    drawHint(sf, g, "W A S D  /  TAB   ROOMS      1 - 5   READ A MEMORY");
+                    drawHint(sf, g, "TAB   NEXT ROOM        1 - 3   READ");
                 } else {
                     drawProse(sf, g);
                 }
+                // the prompt goes in the margin, not the hud strip, so it never
+                // competes with the tabs or the rail
                 if (g.prose.empty()) {
-                    bool hov = g.mouse.x >= 510.f && g.mouse.x <= 770.f && g.mouse.y >= 512.f &&
-                               g.mouse.y <= 558.f;
+                    bool hov = g.mouse.x >= 1176.f && g.mouse.x <= 1216.f &&
+                               g.mouse.y >= 420.f && g.mouse.y <= 500.f;
                     drawTruthPrompt(sf, g, hov);
                 }
                 // room tabs along the bottom-left
-                float tx = 64.f, ty = 604.f;
+                float tx = 64.f, ty = TAB_Y;
                 for (int i = 0; i < 4; ++i) {
                     int rm = kRoomOrder[i];
                     bool open = g.canRoom(rm);
                     bool here = (rm == g.room);
                     Col col = here ? C_WARM_HOT : (open ? Col::mk(150, 152, 160)
                                                         : Col::mk(70, 72, 80));
-                    drawText(sf, roomName(rm), tx, ty, 11.f, col, here ? 0.95f : (open ? 0.55f : 0.28f), 2.f);
-                    tx += textWidth(roomName(rm), 11.f, 2.f) + 24.f;
+                    float rw = textWidth(roomName(rm), 11.f, 2.f);
+                    drawText(sf, roomName(rm), tx, ty, 11.f, col,
+                             here ? 0.98f : (open ? 0.62f : 0.26f), 2.f);
+                    if (here)
+                        sf.line(V2(tx, ty + 15.f), V2(tx + rw, ty + 15.f), 1.2f, C_WARM_HOT, 0.55f);
+                    tx += rw + 24.f;
                 }
                 // inspect overlay
                 if (inspectSlot >= 0 && inspectSlot < g.nSlots) {
