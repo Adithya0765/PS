@@ -1,43 +1,27 @@
 cmake_minimum_required(VERSION 3.16)
-project(BurnRate VERSION 1.0.0 LANGUAGES CXX)
+project(WhatRemains CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# ------------------------------------------------------------------ game
-add_executable(BurnRate
+if(NOT WIN32)
+    message(FATAL_ERROR "WHAT REMAINS is a Win32 application. Build it with MSVC or MinGW.")
+endif()
+
+add_executable(WhatRemains WIN32
     src/platform/win32_main.cpp
-    src/sim/sim.cpp
-    src/render/render.cpp
+    src/game/game.cpp
 )
 
-if(WIN32)
-    target_link_libraries(BurnRate PRIVATE ole32 winmm uuid gdi32 user32)
-    set_target_properties(BurnRate PROPERTIES WIN32_EXECUTABLE TRUE)
-    target_compile_definitions(BurnRate PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-    # static runtime so the exe has no redistributable dependency
-    if(MSVC)
-        set_property(TARGET BurnRate PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
-        target_compile_options(BurnRate PRIVATE /W4 /permissive- /O2 /GL)
-        target_link_options(BurnRate PRIVATE /LTCG)
-    else()
-        target_link_options(BurnRate PRIVATE -static -s)
-        target_compile_options(BurnRate PRIVATE -Wall -Wextra -O2)
-    endif()
-    add_custom_command(TARGET BurnRate POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E echo "Built: $<TARGET_FILE:BurnRate>"
-        VERBATIM)
-else()
-    message(WARNING "BURN RATE targets Windows. Use tools/preview.cpp to run the sim headless on Linux/macOS.")
-endif()
+target_include_directories(WhatRemains PRIVATE src)
+target_compile_options(WhatRemains PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/O2 /W3 /EHsc>)
+target_link_libraries(WhatRemains PRIVATE gdi32 user32 ole32 winmm uuid)
 
-# ------------------------------------------------------------------ dev tools (linux/mac, for artists & testing)
-if(NOT WIN32)
-    add_executable(preview tools/preview.cpp src/sim/sim.cpp)
-    add_executable(showcase tools/showcase.cpp src/sim/sim.cpp)
-endif()
+set_target_properties(WhatRemains PROPERTIES
+    OUTPUT_NAME "WhatRemains"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+)
