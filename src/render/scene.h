@@ -320,6 +320,59 @@ static void drawKitchen(Surface& sf, float t, int loops) {
     }
     softRect(sf, 120, 480, 560, 660, Col::mk(34, 46, 62), 0.22f, 80.f);
 
+    // ---- upper cabinets: the thing that makes a room read as a kitchen
+    {
+        // a row of doors, with a faint lit lip along the bottom edge
+        for (int i = 0; i < 5; ++i) {
+            float x0 = 636.f + (float)i * 122.f;
+            float x1 = x0 + 112.f;
+            sf.rect(x0, 62.f, x1, 176.f, Col::mk(25, 27, 32), 0.92f);
+            sf.line(V2(x0, 62.f), V2(x1, 62.f), 1.f, Col::mk(40, 42, 48), 0.8f);
+            sf.line(V2(x1, 62.f), V2(x1, 176.f), 1.f, Col::mk(18, 19, 23), 0.9f);
+            // a recessed handle, catching the window
+            sf.line(V2(x0 + 26.f, 168.f), V2(x1 - 26.f, 168.f), 2.2f, Col::mk(52, 56, 64), 0.55f);
+            sf.line(V2(x0 + 26.f, 166.f), V2(x1 - 26.f, 166.f), 1.f, Col::mk(96, 104, 118), 0.25f);
+        }
+        // the shadow the cabinets throw on the wall beneath them
+        for (int i = 0; i < 18; ++i)
+            sf.rect(630.f, 176.f + (float)i, 1250.f, 177.f + (float)i, Col::mk(8, 9, 12),
+                    0.03f * (1.f - (float)i / 18.f));
+    }
+
+    // ---- tiled splashback behind the counter
+    {
+        for (int r = 0; r < 4; ++r) {
+            for (int c = 0; c < 11; ++c) {
+                float x0 = 632.f + (float)c * 56.f;
+                float y0 = 300.f + (float)r * 44.f;
+                // only a hairline grid: tiles read through the grout, not the faces
+                sf.line(V2(x0, y0), V2(x0 + 56.f, y0), 1.f, Col::mk(44, 48, 56), 0.30f);
+                sf.line(V2(x0, y0), V2(x0, y0 + 44.f), 1.f, Col::mk(44, 48, 56), 0.30f);
+                // a faint specular on the tiles nearest the window
+                float lit = clampf(1.f - (x0 - 632.f) / 500.f, 0.f, 1.f);
+                if (lit > 0.05f)
+                    sf.line(V2(x0 + 3.f, y0 + 4.f), V2(x0 + 30.f, y0 + 4.f), 1.4f,
+                            Col::mk(120, 140, 164), 0.10f * lit);
+            }
+        }
+    }
+
+    // ---- hanging rail with two utensils: clean silhouettes, no clutter
+    {
+        sf.line(V2(650.f, 206.f), V2(1010.f, 206.f), 2.0f, Col::mk(48, 50, 57), 0.9f);
+        sf.line(V2(650.f, 205.f), V2(1010.f, 205.f), 1.f, Col::mk(96, 100, 110), 0.22f);
+        // a ladle
+        sf.line(V2(742.f, 206.f), V2(742.f, 236.f), 1.6f, Col::mk(56, 58, 66), 0.85f);
+        sf.disc(V2(742.f, 244.f), 10.f, Col::mk(30, 31, 37), 0.95f);
+        sf.ring(V2(742.f, 244.f), 10.f, 1.2f, Col::mk(66, 70, 80), 0.6f);
+        // a spatula
+        sf.line(V2(812.f, 206.f), V2(812.f, 240.f), 1.6f, Col::mk(56, 58, 66), 0.85f);
+        V2 blade[4] = {V2(804.f, 240.f), V2(820.f, 240.f), V2(818.f, 258.f), V2(806.f, 258.f)};
+        silh(sf, blade, 4, Col::mk(38, 40, 46), 0.95f);
+        // and one hook left empty, at the far end
+        sf.ring(V2(986.f, 216.f), 6.f, 1.4f, Col::mk(54, 56, 64), 0.7f);
+    }
+
     // ---- counter along the right, with a sink
     {
         softRect(sf, 600, 486, 1240, 512, Col::mk(42, 44, 50), 1.f, 2.f);
